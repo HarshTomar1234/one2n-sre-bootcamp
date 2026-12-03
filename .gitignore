@@ -1,0 +1,15 @@
+.DS_Store
+.venv*/
+__pycache__/
+.pycache/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+instance/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+**/examples/students.csv
