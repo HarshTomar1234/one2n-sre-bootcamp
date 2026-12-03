@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <title>Student REST API</title>
+  <style>
+    body { margin: 0; background: #f5f7fb; font: 1rem/1.5 system-ui, sans-serif; color: #202124; }
+    main { max-width: 52rem; margin: 2rem auto; padding: 2rem; background: #fff; border: 1px solid #e2e7ef; border-radius: .8rem; box-shadow: 0 8px 24px #162b4a0d; }
+    h1, h2 { line-height: 1.2; }
+    h1 { margin-bottom: .3rem; }
+    h2 { margin-top: 2rem; }
+    .eyebrow { margin: 0; color: #49688f; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .intro { color: #4b5563; }
+    a { color: #174ea6; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .6rem; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }
+    pre { overflow-x: auto; padding: 1rem; background: #f3f5f7; border-radius: .35rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    @media (max-width: 600px) { main { margin: 0; padding: 1rem; border: 0; border-radius: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">API reference</p>
+    <h1>Student REST API</h1>
+    <p class="intro">Create, list, update, and delete students. Each student may have an optional course. Open the <a href="/docs">interactive Swagger UI</a> to run requests in your browser, check <a href="/healthcheck">service health</a>, browse <a href="/api/v1/students">current records</a>, or download the <a href="/openapi.yaml">OpenAPI contract</a>.</p>
+
+    <h2>Endpoints</h2>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><a href="/healthcheck"><code>/healthcheck</code></a></td><td>Check the API and database</td></tr>
+        <tr><td>GET</td><td><a href="/api/v1/students"><code>/api/v1/students</code></a></td><td>List students</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/students</code></td><td>Create a student</td></tr>
+        <tr><td>POST</td><td><code>/api/v1/students/bulk</code></td><td>Create 1 to 100 students together</td></tr>
+        <tr><td>GET</td><td><code>/api/v1/students/{id}</code></td><td>Get one student</td></tr>
+        <tr><td>PUT</td><td><code>/api/v1/students/{id}</code></td><td>Update a student</td></tr>
+        <tr><td>DELETE</td><td><code>/api/v1/students/{id}</code></td><td>Delete a student</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Import students from CSV</h2>
+    <p>From the project directory, create <code>examples/students.csv</code> as shown in the README, or provide your own CSV with <code>name,email,age</code> columns and an optional <code>course</code> column. The local CSV is ignored by Git.</p>
+    <pre><code>make import-and-export FILE=examples/students.csv</code></pre>
+    <p>This imports new emails, then rewrites the CSV with every student currently in the database. Exports use <code>name,email,age,course</code>; course can be left blank. After changing or deleting a student through the API, run <code>make sync-students</code> to refresh the CSV from the database without importing old rows.</p>
+
+    <h2>Create one student with curl</h2>
+    <pre><code>curl -X POST http://localhost:8000/api/v1/students \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"New Student","email":"new.student@example.com","age":28,"course":"Physics"}'</code></pre>
+    <h2>Send a bulk request directly</h2>
+    <pre><code>curl -X POST http://localhost:8000/api/v1/students/bulk \
+  -H 'Content-Type: application/json' \
+  -d '{"students":[{"name":"One","email":"bulk.one@example.com","age":28},{"name":"Two","email":"bulk.two@example.com","age":35}]}'</code></pre>
+    <p>The bulk API is atomic: if any email already exists or a record is invalid, none of that request's records are saved. Use the CSV importer when you want existing emails skipped.</p>
+    <p>Replace <code>{id}</code> with a student ID returned by the list or create endpoint.</p>
+  </main>
+</body>
+</html>

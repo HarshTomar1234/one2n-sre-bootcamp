@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "Student REST API - Exercise 1",
+    "description": "Import this collection in Postman. Start the API locally, then set student_id to an ID returned by Create or List before using Get, Update, or Delete by ID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://localhost:8000"},
+    {"key": "student_id", "value": "12345"}
+  ],
+  "item": [
+    {
+      "name": "Healthcheck",
+      "request": {"method": "GET", "url": "{{base_url}}/healthcheck"}
+    },
+    {
+      "name": "List students",
+      "request": {"method": "GET", "url": "{{base_url}}/api/v1/students"}
+    },
+    {
+      "name": "Create student",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"New Student\",\"email\":\"new.student@example.com\",\"age\":28,\"course\":\"Physics\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/students"
+      }
+    },
+    {
+      "name": "Create students in bulk",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"students\":[{\"name\":\"One\",\"email\":\"bulk.one@example.com\",\"age\":28},{\"name\":\"Two\",\"email\":\"bulk.two@example.com\",\"age\":35}]}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/students/bulk"
+      }
+    },
+    {
+      "name": "Get student by ID",
+      "request": {"method": "GET", "url": "{{base_url}}/api/v1/students/{{student_id}}"}
+    },
+    {
+      "name": "Update student",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"course\":\"Mathematics\"}",
+          "options": {"raw": {"language": "json"}}
+        },
+        "url": "{{base_url}}/api/v1/students/{{student_id}}"
+      }
+    },
+    {
+      "name": "Delete student",
+      "request": {"method": "DELETE", "url": "{{base_url}}/api/v1/students/{{student_id}}"}
+    }
+  ]
+}

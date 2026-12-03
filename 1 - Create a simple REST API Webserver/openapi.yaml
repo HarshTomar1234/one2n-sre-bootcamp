@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Student REST API
+  version: 1.2.0
+  description: Manage students for the One2N SRE bootcamp. Use a unique email for each new student.
+servers:
+  - url: /
+paths:
+  /healthcheck:
+    get:
+      summary: Check API and database health
+      responses:
+        '200':
+          description: API and database are available
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503': {description: Database unavailable}
+  /api/v1/students:
+    get:
+      summary: List students
+      responses:
+        '200':
+          description: Students returned
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StudentList'}
+    post:
+      summary: Create one student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/StudentInput'}
+      responses:
+        '201':
+          description: Student created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StudentResult'}
+        '400': {description: Invalid request}
+        '409': {description: Email already exists}
+  /api/v1/students/bulk:
+    post:
+      summary: Create 1 to 100 students atomically
+      description: If any record is invalid or has a duplicate email, none of the records in this request are saved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BulkInput'}
+      responses:
+        '201':
+          description: All students created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BulkResult'}
+        '400': {description: Invalid request or student record}
+        '409': {description: Duplicate email in request or database}
+  /api/v1/students/{student_id}:
+    parameters:
+      - in: path
+        name: student_id
+        required: true
+        description: ID returned by the list or create endpoint
+        schema: {type: integer, minimum: 1}
+    get:
+      summary: Get one student
+      responses:
+        '200':
+          description: Student returned
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StudentResult'}
+        '404': {description: Student not found}
+    put:
+      summary: Update supplied fields of one student
+      description: Send only the fields you want to change, for example age. Changes are saved in the database. Run make export-students to refresh the CSV snapshot.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/StudentUpdate'}
+            example: {age: 29}
+      responses:
+        '200':
+          description: Student updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/StudentResult'}
+        '400': {description: Invalid request}
+        '404': {description: Student not found}
+        '409': {description: Email already exists}
+    delete:
+      summary: Delete one student
+      description: Permanently removes the chosen student. Run make export-students to refresh the CSV snapshot.
+      responses:
+        '204': {description: Student deleted}
+        '404': {description: Student not found}
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status: {type: string, example: ok}
+        database: {type: string, example: ok}
+    StudentInput:
+      type: object
+      required: [name, email, age]
+      properties:
+        name: {type: string, example: New Student}
+        email: {type: string, format: email, example: new.student@example.com}
+        age: {type: integer, minimum: 1, maximum: 150, example: 28}
+        course: {type: string, nullable: true, maxLength: 120, example: Physics}
+    StudentUpdate:
+      type: object
+      description: Include only fields to change.
+      properties:
+        name: {type: string, example: Updated Name}
+        email: {type: string, format: email, example: updated@example.com}
+        age: {type: integer, minimum: 1, maximum: 150, example: 29}
+        course: {type: string, nullable: true, maxLength: 120, example: Mathematics}
+    Student:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        name: {type: string, example: Ada}
+        email: {type: string, format: email, example: ada@example.com}
+        age: {type: integer, example: 29}
+        course: {type: string, nullable: true, example: Physics}
+        created_at: {type: string}
+        updated_at: {type: string}
+    StudentResult:
+      type: object
+      properties:
+        data: {$ref: '#/components/schemas/Student'}
+    StudentList:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Student'}
+    BulkInput:
+      type: object
+      required: [students]
+      properties:
+        students:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: {$ref: '#/components/schemas/StudentInput'}
+    BulkResult:
+      type: object
+      properties:
+        count: {type: integer, example: 2}
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Student'}
