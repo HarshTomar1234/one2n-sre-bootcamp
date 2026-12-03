@@ -1,0 +1,3 @@
+Database migration repository for the Student API.
+
+Run `flask db upgrade` to apply migrations.
